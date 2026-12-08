@@ -1,0 +1,2 @@
+import { SettingsSidebar } from '@/components/shell';
+export default function SettingsLayout({ children }: { children: React.ReactNode }) { return <><div className="heading-row settings-heading"><div><div className="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Manage your personal workspace and account preferences.</p></div></div><div className="settings-layout"><SettingsSidebar/><div className="settings-main">{children}</div></div></>; }
