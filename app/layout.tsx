@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { PageShell } from '@/components/shell';
-export const metadata: Metadata = { title: 'RentingApps · Owner Dashboard', description: 'Personal platform income and cash flow dashboard.' };
+import { ShareholderShell } from '@/components/shareholder-shell';
+
+export const metadata: Metadata = { title: 'RentingApps · Shareholder', description: 'Read-only cash flow and profit share for shareholders.' };
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><PageShell>{children}</PageShell></body></html>;
+  return <html lang="en"><body><ShareholderShell>{children}</ShareholderShell></body></html>;
 }

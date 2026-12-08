@@ -281,7 +281,10 @@ grant execute on function public.expense_by_category(date, date) to authenticate
 create or replace function public.handle_new_owner() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.owner_settings (owner_id) values (new.id) on conflict do nothing;
+  -- only the FIRST user becomes the owner (shareholders added later get no owner workspace)
+  if not exists (select 1 from public.owner_settings) then
+    insert into public.owner_settings (owner_id) values (new.id) on conflict do nothing;
+  end if;
   return new;
 end $$;
 revoke execute on function public.handle_new_owner() from public, anon, authenticated;
@@ -291,4 +294,6 @@ create trigger on_auth_user_created_owner after insert on auth.users
   for each row execute function public.handle_new_owner();
 
 -- users that already exist
-insert into public.owner_settings (owner_id) select id from auth.users on conflict do nothing;
+insert into public.owner_settings (owner_id)
+select id from auth.users where not exists (select 1 from public.owner_settings) order by created_at limit 1
+on conflict do nothing;

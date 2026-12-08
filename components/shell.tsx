@@ -5,8 +5,11 @@ import { useState } from 'react';
 import { navItems, settingsItems } from './data';
 import { Icon } from './icons';
 
+/** trailingSlash:true makes pathnames look like /income/ - compare without the trailing slash */
+const cleanPath = (p: string | null) => { const s = p || '/'; return s.length > 1 ? s.replace(/\/$/, '') : s; };
+
 export function Sidebar() {
-  const path = usePathname();
+  const path = cleanPath(usePathname());
   const [open, setOpen] = useState(false);
   return <>
     <button className="mobile-menu" onClick={() => setOpen(!open)} aria-label="Toggle navigation"><Icon name={open ? 'X' : 'Menu'} size={21}/></button>
@@ -33,7 +36,7 @@ export function Topbar() {
 }
 
 export function SettingsSidebar() {
-  const path = usePathname();
+  const path = cleanPath(usePathname());
   return <aside className="settings-sidebar"><div className="settings-side-title">SETTINGS</div><nav>{settingsItems.map(item => <Link key={item.href} href={item.href} className={`settings-nav-link ${path === item.href ? 'selected' : ''}`}><Icon name={item.icon} size={18}/><span><b>{item.label}</b><small>{item.description}</small></span><Icon name="ChevronRight" size={15}/></Link>)}</nav><div className="help-card"><div className="help-icon"><Icon name="LifeBuoy" size={18}/></div><b>Need a hand?</b><p>Visit the help center for guidance and answers.</p><a href="#help">Visit help center <Icon name="ArrowRight" size={13}/></a></div></aside>;
 }
 
