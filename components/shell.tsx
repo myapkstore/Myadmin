@@ -27,7 +27,7 @@ export function Sidebar() {
       <div className="side-divider"/>
       <Link href="/settings" onClick={() => setOpen(false)} className={`nav-link ${path.startsWith('/settings') ? 'active' : ''}`}><Icon name="Settings" size={19}/><span>Settings</span></Link>
       <div className="sidebar-bottom">
-        <div className="owner-card"><div className="owner-crown">✦</div><div><b>Platform Owner</b><p>Your personal finance workspace</p></div></div>
+        <div className="owner-card"><div className="owner-crown">✦</div><div><b>Owner</b><p>Your personal finance workspace</p></div></div>
         <div className="user-profile"><div className="avatar">{initials(displayName)}</div><div className="user-copy"><b>{displayName}</b><small>{email}</small></div></div>
         <button className="logout" onClick={signOut}><Icon name="LogOut" size={17}/> Sign out</button>
       </div>

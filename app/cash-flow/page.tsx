@@ -19,7 +19,7 @@ export default function CashFlowPage() {
     <div className="heading-row"><PageHeading eyebrow="FINANCE / CASH FLOW" title="Cash Flow" description="Understand what has actually entered and left your accounts." /><div className="action-row">{picker}</div></div>
     <ErrorNote message={sum.error ?? months.error} />
     <div className="stats-grid four">
-      <StatCard label="Paid Platform Income" value={peso(s?.paid_income)} note="Cash received" icon="ArrowDownLeft" tone="green" />
+      <StatCard label="Paid Income" value={peso(s?.paid_income)} note="Cash received" icon="ArrowDownLeft" tone="green" />
       <StatCard label="Paid Expenses" value={peso(s?.paid_expenses)} note="Cash spent" icon="ArrowUpRight" tone="rose" />
       <StatCard label="Net Cash Flow" value={peso(s?.net_cash_flow)} note="Received minus spent" icon="Activity" tone="blue" />
       <StatCard label="Opening Balance" value={peso(s?.opening_balance)} note="Set in Settings" icon="Landmark" tone="violet" />
