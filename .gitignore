@@ -7,3 +7,5 @@ out
 android/.gradle
 android/local.properties
 android/**/build
+
+.vercel

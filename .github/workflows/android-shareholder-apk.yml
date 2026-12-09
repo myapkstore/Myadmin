@@ -1,4 +1,4 @@
-name: Build Android APK (Shareholder)
+name: Build ShareLedger APK (Shareholder)
 
 on:
   workflow_dispatch:
@@ -63,6 +63,13 @@ jobs:
         run: |
           if [ ! -d android ]; then npx cap add android; fi
 
+      - name: Apply app icon and splash screen
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow
+          "$RUNNER_TEMP/venv/bin/python" scripts/android_branding.py branding/shareholder
+
       - name: Set versionName / versionCode
         run: |
           F=android/app/build.gradle
@@ -125,9 +132,9 @@ jobs:
       - name: Name the APK
         run: |
           mkdir -p out
-          cp "$APK_PATH" "out/RentingApps-Shareholder-v${VERSION}.apk"
-          (cd out && sha256sum "RentingApps-Shareholder-v${VERSION}.apk" | cut -d' ' -f1 > apk.sha256)
-          echo "APK_FILE=RentingApps-Shareholder-v${VERSION}.apk" >> "$GITHUB_ENV"
+          cp "$APK_PATH" "out/ShareLedger-v${VERSION}.apk"
+          (cd out && sha256sum "ShareLedger-v${VERSION}.apk" | cut -d' ' -f1 > apk.sha256)
+          echo "APK_FILE=ShareLedger-v${VERSION}.apk" >> "$GITHUB_ENV"
           echo "APK_SHA256=$(cat out/apk.sha256)" >> "$GITHUB_ENV"
 
       - name: Release notes
@@ -137,7 +144,13 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: shareholder-build-${{ github.run_number }}
-          name: RentingApps Shareholder build ${{ github.run_number }}
+          name: ShareLedger build ${{ github.run_number }}
           body_path: release-body.txt
           files: out/${{ env.APK_FILE }}
           make_latest: false
+
+      # Backup download: also attach the APK to this run (Actions > run > Artifacts)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK_FILE }}
+          path: out/${{ env.APK_FILE }}

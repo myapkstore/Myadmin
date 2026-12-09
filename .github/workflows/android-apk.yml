@@ -54,6 +54,13 @@ jobs:
         run: |
           if [ ! -d android ]; then npx cap add android; fi
 
+      - name: Apply app icon and splash screen
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow
+          "$RUNNER_TEMP/venv/bin/python" scripts/android_branding.py branding/admin
+
       - name: Set versionName / versionCode
         run: |
           F=android/app/build.gradle
@@ -132,3 +139,9 @@ jobs:
           body_path: release-body.txt
           files: out/${{ env.APK_FILE }}
           make_latest: true
+
+      # Backup download: also attach the APK to this run (Actions > run > Artifacts)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK_FILE }}
+          path: out/${{ env.APK_FILE }}
