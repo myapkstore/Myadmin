@@ -185,7 +185,7 @@ function ConfirmModal({ title, message, busy, error, onConfirm, onClose }: {
 export type Column<T> = { label: string; render: (row: T) => ReactNode };
 
 export function CrudTable<T extends { id: string }>({
-  title, subtitle, noun, addLabel, rows, loading, error, reload, columns, fields, onSave, onDelete, toForm, deleteWarning, headerExtra, rowActions,
+  title, subtitle, noun, addLabel, rows, loading, error, reload, columns, fields, onSave, onDelete, toForm, deleteWarning, headerExtra,
 }: {
   title: string; subtitle?: string; noun: string; addLabel: string;
   rows: T[]; loading: boolean; error: string | null; reload: () => void | Promise<void>;
@@ -195,7 +195,6 @@ export function CrudTable<T extends { id: string }>({
   toForm?: (row: T) => Row;
   deleteWarning?: string;
   headerExtra?: ReactNode;
-  rowActions?: (row: T) => ReactNode;
 }) {
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState<T | 'new' | null>(null);
@@ -238,7 +237,6 @@ export function CrudTable<T extends { id: string }>({
           <tbody>{shown.map(r => <tr key={r.id}>
             {columns.map(c => <td key={c.label}>{c.render(r)}</td>)}
             <td><div className="row-actions">
-              {rowActions?.(r)}
               <button className="icon-btn" aria-label="Edit" onClick={() => setEditing(r)}><Icon name="Pencil" size={14} /></button>
               <button className="icon-btn danger" aria-label="Delete" onClick={() => { setDelError(null); setDeleting(r); }}><Icon name="Trash2" size={14} /></button>
             </div></td>

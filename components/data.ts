@@ -3,11 +3,10 @@ export const navItems = [
   { label: 'Income', href: '/income', icon: 'TrendingUp' },
   { label: 'Expenses', href: '/expenses', icon: 'Wallet' },
   { label: 'Cash Flow', href: '/cash-flow', icon: 'ArrowLeftRight' },
-  { label: 'Clients', href: '/stores', icon: 'House' },
   { label: 'Shareholders', href: '/shareholders', icon: 'Users' },
   { label: 'Profit Share', href: '/profit-share', icon: 'Gift' },
   { label: 'Transfers', href: '/transfers', icon: 'ArrowLeftRight' },
-  { label: 'APK View', href: '/apk', icon: 'Smartphone' },
+  { label: 'APK Files', href: '/apk', icon: 'Smartphone' },
   { label: 'Reports', href: '/reports', icon: 'ChartNoAxesCombined' },
 ];
 

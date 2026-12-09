@@ -9,7 +9,6 @@ import { SHARE_BRAND } from './brand';
 const items = [
   { label: 'Cash Flow', href: '/', icon: 'ArrowLeftRight' },
   { label: 'My Share', href: '/my-share', icon: 'Gift' },
-  { label: 'Transfers', href: '/transfers', icon: 'Wallet' },
   { label: 'Account', href: '/account', icon: 'UserRound' },
 ];
 

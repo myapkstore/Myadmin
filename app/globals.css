@@ -56,33 +56,3 @@ td .sub-line{display:block;font-size:9px;color:#99a3b2;font-weight:400;margin-to
 .login-card input:focus{border-color:#347cf6;box-shadow:0 0 0 3px #347cf61f}
 .link-btn{border:0;background:none;color:#347cf6;font-weight:700;font-size:11px;padding:0}
 @media(max-width:640px){.crud-form{grid-template-columns:1fr}.modal{padding:16px}.search-input{flex-basis:100%}}
-
-/* ---- fund transfer receipt ---- */
-.receipt-portal{position:fixed;inset:0;z-index:80;background:#0b1630b3;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:16px}
-.receipt-wrap{width:min(600px,100%)}
-.receipt-tools{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.receipt-tools .button{height:38px;font-size:12px}
-.receipt-copied{color:#fff!important;font-size:11px!important}
-.receipt-sheet{background:#fff;color:#17233d;border-radius:12px;padding:28px 26px;box-shadow:0 20px 50px #0b163050}
-.receipt-head{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #17233d;padding-bottom:14px}
-.receipt-issuer{font:800 18px Manrope,sans-serif}
-.receipt-title{font-size:11px;letter-spacing:1.4px;color:#66748b;margin-top:5px;font-weight:700}
-.receipt-no{text-align:right;display:grid;gap:3px}.receipt-no small{font-size:11px;color:#78849a}.receipt-no b{font:800 17px Manrope,sans-serif}
-.receipt-parties{display:flex;align-items:center;gap:14px;margin:20px 0}
-.receipt-parties>div:not(.receipt-arrow){flex:1;display:grid;gap:4px;border:1px solid #e5eaf2;border-radius:10px;padding:12px}
-.receipt-parties small{font-size:10px;letter-spacing:1px;color:#78849a;text-transform:uppercase}.receipt-parties b{font-size:15px}
-.receipt-arrow{font-size:22px;color:#347cf6}
-.receipt-amount{background:#f4f8ff;border:1px solid #dfeafe;border-radius:12px;padding:16px;display:grid;gap:5px;margin-bottom:16px}
-.receipt-amount small{font-size:10px;letter-spacing:1px;color:#78849a;text-transform:uppercase}.receipt-amount b{font:800 28px Manrope,sans-serif;color:#1b5fd1}.receipt-amount span{font-size:12px;color:#53627b}
-.receipt-rows{display:grid;gap:0}.receipt-rows>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #eef1f5;font-size:13px}.receipt-rows span{color:#78849a}.receipt-rows b{text-align:right}
-.receipt-sign{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px}.receipt-sign>div{font-size:10px;color:#78849a;text-align:center}.receipt-sign i{display:block;border-top:1px solid #17233d;margin-bottom:6px}
-.receipt-foot{font-size:10px;color:#98a2b2;text-align:center;margin:22px 0 0}
-@media print{
-  body>*:not(.receipt-portal){display:none!important}
-  .receipt-portal{position:static;background:#fff;padding:0;display:block;overflow:visible}
-  .receipt-tools{display:none!important}
-  .receipt-wrap{width:100%}
-  .receipt-sheet{box-shadow:none;border:1px solid #c9d1de;border-radius:0}
-  @page{margin:14mm}
-}
-@media(max-width:640px){.receipt-parties{flex-direction:column;align-items:stretch}.receipt-arrow{text-align:center;transform:rotate(90deg)}.receipt-head{flex-direction:column}.receipt-no{text-align:left}}

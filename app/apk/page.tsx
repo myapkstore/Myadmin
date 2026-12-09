@@ -1,54 +1,68 @@
-import { PageHeading, Panel, Button, StatCard } from '@/components/ui';
+'use client';
+import { PageHeading, StatCard } from '@/components/ui';
+import { CrudTable, tableDelete, tableSave, useRows, type Field, type Row } from '@/components/crud';
 import { Icon } from '@/components/icons';
+import { fmtDate, todayISO } from '@/components/format';
 
-const releases = [
-  { version: 'v1.4.0', date: 'Dec 02, 2026', build: 'Build 104', size: '18.6 MB', status: 'Latest', notes: 'Improved app stability and refreshed user experience.' },
-  { version: 'v1.3.2', date: 'Nov 18, 2026', build: 'Build 98', size: '18.2 MB', status: 'Previous', notes: 'Minor fixes and performance improvements.' },
-  { version: 'v1.3.0', date: 'Oct 30, 2026', build: 'Build 91', size: '17.9 MB', status: 'Archived', notes: 'Added new rental management features.' },
+type Apk = { id: string; app_name: string; version: string; build: number; released_on: string; size_mb: number | null; status: 'latest' | 'previous' | 'archived'; file_url: string | null; notes: string | null };
+
+const fields: Field[] = [
+  { key: 'version', label: 'Version', required: true, defaultValue: '1.0.0' },
+  { key: 'build', label: 'Build number', type: 'number', step: '1', required: true, defaultValue: 1 },
+  { key: 'released_on', label: 'Release date', type: 'date', required: true, defaultValue: todayISO() },
+  { key: 'size_mb', label: 'File size (MB)', type: 'number', step: '0.1' },
+  { key: 'status', label: 'Status', type: 'select', defaultValue: 'latest', wide: true, hint: 'Setting a new one to Latest moves the older Latest to Previous automatically.',
+    options: [{ value: 'latest', label: 'Latest' }, { value: 'previous', label: 'Previous' }, { value: 'archived', label: 'Archived' }] },
+  { key: 'file_url', label: 'Download link', wide: true, hint: 'Paste the link to the .apk (for example the file in your GitHub Release).' },
+  { key: 'notes', label: 'Notes', type: 'textarea' },
 ];
 
-export default function ApkPage() {
+function AppSection({ appName, title, subtitle, rows, loading, error, reload }: {
+  appName: 'Admin' | 'Shareholder'; title: string; subtitle: string; rows: Apk[]; loading: boolean; error: string | null; reload: () => void | Promise<void>;
+}) {
+  const mine = rows.filter(r => r.app_name === appName);
+  const latest = mine.find(r => r.status === 'latest');
+  const save = (v: Row, row: Apk | null) => tableSave('apk_releases')({ ...v, app_name: appName }, row);
   return <>
-    <div className="heading-row">
-      <PageHeading eyebrow="APP DISTRIBUTION" title="APK View" description="Preview your Android app release details and keep track of published versions." />
-      <div className="action-row"><Button kind="secondary"><Icon name="ExternalLink" size={15}/> Open download page</Button><Button><Icon name="Upload" size={15}/> Upload new APK</Button></div>
-    </div>
-
     <div className="apk-hero">
-      <div className="apk-app-icon"><Icon name="Smartphone" size={34}/></div>
-      <div className="apk-hero-copy"><div className="apk-kicker"><span className="status-dot"/> ANDROID APPLICATION <span className="apk-latest">LATEST RELEASE</span></div><h2>RentingApps Mobile</h2><p>Android application package · Release overview</p><div className="apk-meta"><span><Icon name="Tag" size={14}/> Version 1.4.0</span><span><Icon name="Package" size={14}/> Build 104</span><span><Icon name="CalendarDays" size={14}/> Dec 02, 2026</span></div></div>
-      <div className="apk-hero-action"><Button><Icon name="Download" size={15}/> Download APK</Button><small>Static preview · no file connected</small></div>
+      <div className="apk-app-icon"><Icon name="Smartphone" size={34} /></div>
+      <div className="apk-hero-copy">
+        <div className="apk-kicker"><span className="status-dot" /> ANDROID APP {latest && <span className="apk-latest">LATEST RELEASE</span>}</div>
+        <h2>{title}</h2>
+        <p>{subtitle}</p>
+      </div>
+      <div className="apk-hero-action">
+        {latest?.file_url
+          ? <a className="button primary" href={latest.file_url} target="_blank" rel="noreferrer"><Icon name="Download" size={15} /> Download v{latest.version}</a>
+          : <small>{latest ? 'Add a download link to this release' : 'No release added yet'}</small>}
+      </div>
     </div>
-
     <div className="stats-grid four apk-stats">
-      <StatCard label="Latest Version" value="1.4.0" note="Current published release" icon="Smartphone" tone="blue" />
-      <StatCard label="Build Number" value="104" note="Android build" icon="Package" tone="violet" />
-      <StatCard label="APK File Size" value="18.6 MB" note="Latest package size" icon="FileChartColumn" tone="green" />
-      <StatCard label="Release Status" value="Published" note="Ready for distribution" icon="ShieldCheck" tone="amber" />
+      <StatCard label="Latest Version" value={latest ? latest.version : '—'} note="Current release" icon="Smartphone" tone="blue" />
+      <StatCard label="Build Number" value={latest ? String(latest.build) : '—'} note="Android build" icon="Package" tone="violet" />
+      <StatCard label="File Size" value={latest?.size_mb ? `${latest.size_mb} MB` : '—'} note="Latest package" icon="FileChartColumn" tone="green" />
+      <StatCard label="Released" value={latest ? fmtDate(latest.released_on) : '—'} note="Release date" icon="CalendarDays" tone="amber" />
     </div>
+    <CrudTable<Apk> title={`${title} releases`} subtitle="Add each new version and its download link" noun="releases" addLabel="Add release"
+      rows={mine} loading={loading} error={error} reload={reload} fields={fields}
+      onSave={save} onDelete={tableDelete('apk_releases')}
+      columns={[
+        { label: 'Version', render: r => <span className="description-cell">v{r.version}<span className="sub-line">Build {r.build}</span></span> },
+        { label: 'Released', render: r => <span className="date-cell">{fmtDate(r.released_on)}</span> },
+        { label: 'Size', render: r => (r.size_mb ? `${r.size_mb} MB` : '—') },
+        { label: 'Status', render: r => <span className={`status ${r.status === 'latest' ? '' : 'neutral'}`}><i />{r.status.charAt(0).toUpperCase() + r.status.slice(1)}</span> },
+        { label: 'File', render: r => (r.file_url ? <a className="text-link" href={r.file_url} target="_blank" rel="noreferrer"><Icon name="Download" size={14} /> Download</a> : '—') },
+      ]} />
+  </>;
+}
 
-    <div className="dashboard-grid apk-grid">
-      <Panel title="Release history" subtitle="Versions prepared for distribution" action={<Button kind="quiet">View all <Icon name="ArrowRight" size={14}/></Button>}>
-        <div className="table-scroll"><table className="data-table"><thead><tr><th>Version</th><th>Release date</th><th>Build</th><th>File size</th><th>Status</th><th></th></tr></thead><tbody>{releases.map((release, i) => <tr key={release.version}><td><b>{release.version}</b><small className="table-sub">{release.notes}</small></td><td>{release.date}</td><td>{release.build}</td><td>{release.size}</td><td><span className={`status ${i === 0 ? 'paid' : 'neutral'}`}>{release.status}</span></td><td><button className="table-more" aria-label={`More options for ${release.version}`}><Icon name="MoreHorizontal" size={17}/></button></td></tr>)}</tbody></table></div>
-      </Panel>
-      <Panel title="Download page preview" subtitle="What users will see when they open your app page">
-        <div className="apk-preview">
-          <div className="apk-preview-brand"><span className="apk-mini-icon"><Icon name="House" size={20}/></span><div><b>RentingApps</b><small>Manage · Rent · Grow</small></div></div>
-          <div className="apk-preview-main"><div className="apk-preview-phone"><Icon name="Smartphone" size={31}/></div><h3>RentingApps for Android</h3><p>Get the latest version of the RentingApps mobile application.</p><div className="apk-preview-facts"><span>Version <b>1.4.0</b></span><span>Size <b>18.6 MB</b></span></div><button className="apk-preview-download"><Icon name="Download" size={15}/> Download APK</button><small className="apk-preview-caption">Android package · Latest release</small></div>
-        </div>
-      </Panel>
-    </div>
-
-    <div className="dashboard-grid apk-grid apk-bottom">
-      <Panel title="Latest release notes" subtitle="What's included in version 1.4.0">
-        <div className="apk-note"><span className="apk-note-icon"><Icon name="Check" size={16}/></span><div><b>Stability improvements</b><p>General app refinements and improved reliability.</p></div></div>
-        <div className="apk-note"><span className="apk-note-icon"><Icon name="Zap" size={16}/></span><div><b>Performance updates</b><p>Optimized loading and smoother navigation.</p></div></div>
-        <div className="apk-note"><span className="apk-note-icon"><Icon name="ShieldCheck" size={16}/></span><div><b>Maintenance and fixes</b><p>Minor corrections and compatibility improvements.</p></div></div>
-      </Panel>
-      <Panel title="Distribution information" subtitle="Release configuration overview">
-        <div className="apk-info-row"><span>Application</span><b>RentingApps Mobile</b></div><div className="apk-info-row"><span>Platform</span><b>Android</b></div><div className="apk-info-row"><span>Package identifier</span><b>com.rentingapps.mobile</b></div><div className="apk-info-row"><span>Distribution channel</span><b>Direct APK</b></div><div className="apk-info-row"><span>Update method</span><b>Manual / in-app update</b></div>
-      </Panel>
-    </div>
-    <div className="info-banner apk-disclaimer"><Icon name="Info" size={17}/><p><b>Frontend preview only.</b> APK upload, download links, release publishing, QR generation, and update delivery are not connected yet. The version details shown here are sample UI content and can be replaced when the APK workflow is implemented.</p></div>
+export default function ApkFilesPage() {
+  const apk = useRows<Apk>('apk_releases', { order: 'released_on' });
+  const shared = { rows: apk.rows, loading: apk.loading, error: apk.error, reload: apk.reload };
+  return <>
+    <div className="heading-row"><PageHeading eyebrow="APP DISTRIBUTION" title="APK Files" description="Keep the version and download link of each Android app: the admin app and the shareholder app." /></div>
+    <AppSection appName="Admin" title="Admin app" subtitle="DJM Services: the owner dashboard for income, expenses, shareholders and transfers." {...shared} />
+    <div style={{ height: 22 }} />
+    <AppSection appName="Shareholder" title="Shareholder app" subtitle="ShareLedger: read-only cash flow, share and receipts for your shareholders." {...shared} />
   </>;
 }
