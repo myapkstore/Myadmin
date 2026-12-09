@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.rentingapps.shareholder',
-  appName: 'RentingApps Shareholder',
+  appName: 'ShareLedger',
   webDir: 'out',
   server: {
     androidScheme: 'https',

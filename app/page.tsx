@@ -1,43 +1,62 @@
-import { PageHeading, PeriodSelect, StatCard, Panel, Chart, MiniBar } from '@/components/ui';
-import { Icon } from '@/components/icons';
+'use client';
+import { PageHeading, StatCard, Panel, MiniBar } from '@/components/ui';
+import { TrendChart } from '@/components/charts';
+import { ErrorNote, StatusChip, useRows, useRpc } from '@/components/crud';
+import { usePeriod } from '@/components/period';
+import { fmtDate, num, peso } from '@/components/format';
 
-// SAMPLE figures. Live numbers will come from the shareholder_* functions in Supabase (supabase/shareholders.sql).
-const peso = (n: number) => '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const months = [
-  { label: 'Dec 2026', income: 13499, expenses: 0 },
-  { label: 'Nov 2026', income: 23001, expenses: 4250 },
-];
-const paidIncome = months.reduce((s, m) => s + m.income, 0);
-const paidExpenses = months.reduce((s, m) => s + m.expenses, 0);
-const net = paidIncome - paidExpenses;
+type Summary = { paid_income: number; pending_income: number; paid_expenses: number; pending_expenses: number; net_cash_flow: number; profit_share_pool: number; closing_balance: number; total_income: number; total_expenses: number };
+type Month = { month: string; paid_income: number; paid_expenses: number; net_cash_flow: number };
+type Cat = { category: string; total: number };
+type Tx = { id: string; title: string; category: string; amount: number; status: string; income_date?: string; expense_date?: string };
 
-export default function CashFlowPage() {
+function Categories({ rows, tone }: { rows: Cat[]; tone: string }) {
+  const max = Math.max(1, ...rows.map(r => num(r.total)));
+  return rows.length === 0 ? <div className="empty-state">Nothing recorded for this period.</div>
+    : <div className="expense-bars">{rows.slice(0, 6).map(r => <div key={r.category}><MiniBar label={r.category} value={peso(r.total)} percent={Math.round((num(r.total) / max) * 100)} tone={tone} /></div>)}</div>;
+}
+
+export default function DashboardPage() {
+  const { period, picker } = usePeriod('all');
+  const range = { p_from: period.from, p_to: period.to };
+  const sum = useRpc<Summary[]>('dashboard_summary', range);
+  const incCat = useRpc<Cat[]>('income_by_category', range);
+  const expCat = useRpc<Cat[]>('expense_by_category', range);
+  const months = useRows<Month>('monthly_cashflow', { order: 'month', asc: false, limit: 12 });
+  const recentInc = useRows<Tx>('income', { order: 'income_date', limit: 5 });
+  const recentExp = useRows<Tx>('expenses', { order: 'expense_date', limit: 5 });
+  const s = sum.data?.[0];
+
+  const trend = [...months.rows].reverse().map(m => ({ month: m.month, income: num(m.paid_income), expenses: num(m.paid_expenses), net: num(m.net_cash_flow) }));
+  const recent = [
+    ...recentInc.rows.map(r => ({ ...r, kind: 'income' as const, date: r.income_date ?? '' })),
+    ...recentExp.rows.map(r => ({ ...r, kind: 'expense' as const, date: r.expense_date ?? '' })),
+  ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+
   return <>
-    <div className="heading-row"><PageHeading eyebrow="SHAREHOLDER / CASH FLOW" title="Cash Flow" description="What has actually come in and gone out of the platform."/><PeriodSelect/></div>
-    <div className="stats-grid four">
-      <StatCard label="Paid Platform Income" value={peso(paidIncome)} note="Cash received" icon="ArrowDownLeft" tone="green"/>
-      <StatCard label="Paid Expenses" value={peso(paidExpenses)} note="Cash spent" icon="ArrowUpRight" tone="rose"/>
-      <StatCard label="Net Cash Flow" value={peso(net)} note="Received minus spent" icon="Activity" tone="blue"/>
-      <StatCard label="Profit Share Pool" value={peso(Math.round(net * 25) / 100)} note="25% of net · sample" icon="Gift" tone="violet"/>
+    <div className="heading-row"><PageHeading eyebrow="OVERVIEW" title="Dashboard" description="Your platform income, expenses and profit share at a glance." /><div className="action-row">{picker}</div></div>
+    <ErrorNote message={sum.error ?? months.error} />
+    <div className="stats-grid six">
+      <StatCard label="Paid Income" value={peso(s?.paid_income)} note="Cash received" icon="ArrowDownLeft" tone="green" />
+      <StatCard label="Pending Income" value={peso(s?.pending_income)} note="Awaiting collection" icon="CalendarDays" tone="amber" />
+      <StatCard label="Paid Expenses" value={peso(s?.paid_expenses)} note="Cash spent" icon="ArrowUpRight" tone="rose" />
+      <StatCard label="Net Cash Flow" value={peso(s?.net_cash_flow)} note="Received minus spent" icon="Activity" tone="blue" />
+      <StatCard label="Profit Share Pool" value={peso(s?.profit_share_pool)} note="Share of net profit" icon="Gift" tone="violet" />
+      <StatCard label="Closing Balance" value={peso(s?.closing_balance)} note="Opening + net" icon="Landmark" tone="mint" />
     </div>
-    <Panel title="Cash flow movement" subtitle="Illustrative trend"><Chart/></Panel>
+    <Panel title="Cash flow movement" subtitle="Paid income and paid expenses, last 12 months"><TrendChart rows={trend} /></Panel>
     <div className="dashboard-grid">
-      <Panel title="Cash flow summary" subtitle="Selected period">
-        <div className="flow-list">
-          <div><span><i className="flow-dot income-dot"/>Paid income</span><b>{peso(paidIncome)}</b></div>
-          <div><span><i className="flow-dot expense-dot"/>Paid expenses</span><b className="negative">− {peso(paidExpenses)}</b></div>
-          <div className="flow-total"><span>Net cash flow</span><b>{peso(net)}</b></div>
-        </div>
-      </Panel>
-      <Panel title="Where the cash goes" subtitle="Share of income kept after expenses">
-        <MiniBar label="Kept (net)" value={peso(net)} percent={Math.round((net / paidIncome) * 100)} tone="green"/>
-        <MiniBar label="Spent (expenses)" value={peso(paidExpenses)} percent={Math.round((paidExpenses / paidIncome) * 100)} tone="amber"/>
-      </Panel>
+      <Panel title="Income by category" subtitle="Selected period"><Categories rows={incCat.data ?? []} tone="green" /></Panel>
+      <Panel title="Expenses by category" subtitle="Selected period"><Categories rows={expCat.data ?? []} tone="amber" /></Panel>
     </div>
-    <Panel title="Monthly cash flow" subtitle="Totals only. Store names and individual transactions are not shown.">
-      <div className="table-scroll"><table><thead><tr><th>Month</th><th>Paid income</th><th>Paid expenses</th><th>Net</th></tr></thead>
-        <tbody>{months.map(m => <tr key={m.label}><td className="description-cell">{m.label}</td><td className="amount-cell">{peso(m.income)}</td><td className="amount-cell negative">{peso(m.expenses)}</td><td className="amount-cell">{peso(m.income - m.expenses)}</td></tr>)}</tbody></table></div>
+    <div style={{ height: 14 }} />
+    <Panel title="Recent activity" subtitle="Latest income and expenses">
+      {recent.length === 0 ? <div className="empty-state">No records yet. Add income or expenses to get started.</div>
+        : <div className="table-scroll"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>{recent.map(r => <tr key={r.kind + r.id}><td className="date-cell">{fmtDate(r.date)}</td><td className="description-cell">{r.title}</td>
+            <td><span className={`tag ${r.kind}`}>{r.category}</span></td>
+            <td className={`amount-cell ${r.kind === 'expense' ? 'negative' : ''}`}>{r.kind === 'expense' ? '− ' : ''}{peso(r.amount)}</td>
+            <td><StatusChip status={r.status} /></td></tr>)}</tbody></table></div>}
     </Panel>
-    <div className="info-banner"><Icon name="Info" size={17}/><p><b>Sample figures.</b> Live numbers appear after sign-in is connected to Supabase. Cash basis: only paid income and paid expenses are counted.</p></div>
   </>;
 }

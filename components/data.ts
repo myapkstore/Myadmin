@@ -3,6 +3,8 @@ export const navItems = [
   { label: 'Income', href: '/income', icon: 'TrendingUp' },
   { label: 'Expenses', href: '/expenses', icon: 'Wallet' },
   { label: 'Cash Flow', href: '/cash-flow', icon: 'ArrowLeftRight' },
+  { label: 'Stores', href: '/stores', icon: 'House' },
+  { label: 'Shareholders', href: '/shareholders', icon: 'Users' },
   { label: 'Profit Share', href: '/profit-share', icon: 'Gift' },
   { label: 'APK View', href: '/apk', icon: 'Smartphone' },
   { label: 'Reports', href: '/reports', icon: 'ChartNoAxesCombined' },

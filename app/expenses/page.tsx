@@ -1,2 +1,39 @@
-import { PageHeading, PeriodSelect, StatCard, Panel, Button } from '@/components/ui';
-export default function ExpensesPage(){return <><div className="heading-row"><PageHeading eyebrow="FINANCE / EXPENSES" title="Expenses" description="Keep an organized record of costs for running your platform."/><div className="action-row"><PeriodSelect/><Button>+ Add expense</Button></div></div><div className="stats-grid three"><StatCard label="Total Expenses" value="₱5,000.00" note="All recorded expenses" icon="ReceiptText" tone="rose"/><StatCard label="Paid Expenses" value="₱4,250.00" note="Cash already spent" icon="Check" tone="green"/><StatCard label="Pending Expenses" value="₱750.00" note="Awaiting payment" icon="CalendarDays" tone="amber"/></div><div className="dashboard-grid"><Panel title="Expense overview" subtitle="Sample spending distribution"><div className="expense-total"><b>₱5,000.00</b><small>Total expenses this month</small></div><div className="expense-bars"><div className="expense-bar"><span>Cloud hosting</span><b>₱2,450</b><i><em style={{width:'49%'}}/></i></div><div className="expense-bar"><span>Software & tools</span><b>₱1,250</b><i><em style={{width:'25%'}}/></i></div><div className="expense-bar"><span>Domain & services</span><b>₱800</b><i><em style={{width:'16%'}}/></i></div><div className="expense-bar"><span>Other costs</span><b>₱500</b><i><em style={{width:'10%'}}/></i></div></div></Panel><Panel title="Expense notes" subtitle="Keep context with every cost"><div className="note-card"><span className="note-symbol">✦</span><div><b>Flexible categories</b><p>Expense categories are examples only. They can be customized when the application is connected to its data layer.</p></div></div><div className="note-card"><span className="note-symbol purple">⌁</span><div><b>Cash basis view</b><p>Paid and pending expenses are shown separately to support accurate cash flow reporting.</p></div></div></Panel></div><Panel title="Recent expenses" subtitle="Sample expense register"><div className="filter-row"><div className="search-field">⌕ <span>Search expenses</span></div><button className="filter-button">Category <span>⌄</span></button><button className="filter-button">Status <span>⌄</span></button></div><div className="table-scroll"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td>Nov 29, 2026</td><td>Cloud hosting and infrastructure</td><td><span className="tag expense">Operations</span></td><td className="amount-cell negative">₱2,450.00</td><td><span className="status paid"><i/>Paid</span></td></tr><tr><td>Nov 25, 2026</td><td>Software and tools</td><td><span className="tag expense">Software</span></td><td className="amount-cell negative">₱1,250.00</td><td><span className="status paid"><i/>Paid</span></td></tr><tr><td>Nov 20, 2026</td><td>Domain and online services</td><td><span className="tag expense">Services</span></td><td className="amount-cell negative">₱800.00</td><td><span className="status pending"><i/>Pending</span></td></tr></tbody></table></div></Panel></>}
+'use client';
+import { PageHeading, StatCard } from '@/components/ui';
+import { CrudTable, StatusChip, tableDelete, tableSave, useRows, type Field } from '@/components/crud';
+import { fmtDate, peso, sumBy, todayISO } from '@/components/format';
+
+type Expense = { id: string; expense_date: string; title: string; category: string; amount: number; status: string; notes: string | null };
+
+const fields: Field[] = [
+  { key: 'expense_date', label: 'Date', type: 'date', required: true, defaultValue: todayISO() },
+  { key: 'amount', label: 'Amount (₱)', type: 'number', required: true },
+  { key: 'title', label: 'Description', required: true, wide: true },
+  { key: 'category', label: 'Category', required: true, suggestions: ['Operations', 'Software', 'Services', 'Marketing', 'Other costs'], defaultValue: 'Other costs' },
+  { key: 'status', label: 'Status', type: 'select', defaultValue: 'paid', options: [{ value: 'paid', label: 'Paid' }, { value: 'pending', label: 'Pending' }] },
+  { key: 'notes', label: 'Notes', type: 'textarea' },
+];
+
+export default function ExpensesPage() {
+  const ex = useRows<Expense>('expenses', { order: 'expense_date' });
+  const rows = ex.rows;
+  const paid = (r: Expense) => r.status === 'paid';
+  return <>
+    <div className="heading-row"><PageHeading eyebrow="FINANCE / EXPENSES" title="Expenses" description="Keep an organized record of costs for running your platform." /></div>
+    <div className="stats-grid three">
+      <StatCard label="Total Expenses" value={peso(sumBy(rows, r => r.amount))} note="All recorded expenses" icon="ReceiptText" tone="rose" />
+      <StatCard label="Paid Expenses" value={peso(sumBy(rows, r => r.amount, paid))} note="Cash already spent" icon="Check" tone="green" />
+      <StatCard label="Pending Expenses" value={peso(sumBy(rows, r => r.amount, r => !paid(r)))} note="Awaiting payment" icon="CalendarDays" tone="amber" />
+    </div>
+    <CrudTable<Expense> title="Expense records" subtitle="Add, edit or delete expenses" noun="expenses" addLabel="Add expense"
+      rows={rows} loading={ex.loading} error={ex.error} reload={ex.reload} fields={fields}
+      onSave={tableSave('expenses')} onDelete={tableDelete('expenses')}
+      columns={[
+        { label: 'Date', render: r => <span className="date-cell">{fmtDate(r.expense_date)}</span> },
+        { label: 'Description', render: r => <span className="description-cell">{r.title}</span> },
+        { label: 'Category', render: r => <span className="tag expense">{r.category}</span> },
+        { label: 'Amount', render: r => <span className="amount-cell negative">{peso(r.amount)}</span> },
+        { label: 'Status', render: r => <StatusChip status={r.status} /> },
+      ]} />
+  </>;
+}
