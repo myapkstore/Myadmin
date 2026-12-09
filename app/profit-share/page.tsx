@@ -9,17 +9,21 @@ import { fmtDate, num, peso, sumBy, todayISO } from '@/components/format';
 
 type Ben = { id: string; name: string; percent: number; active: boolean };
 type Payout = { id: string; beneficiary_id: string; period_start: string; period_end: string; amount: number; status: string; released_on: string | null; notes: string | null };
-type Summary = { profit_share_pool: number };
+type Summary = { paid_income: number; paid_expenses: number; pending_expenses: number; net_cash_flow: number; profit_share_pool: number };
 
 export default function ProfitSharePage() {
   const { period, picker } = usePeriod('month');
   const sum = useRpc<Summary[]>('dashboard_summary', { p_from: period.from, p_to: period.to });
   const ben = useRows<Ben>('beneficiaries', { order: 'name', asc: true });
+  const settings = useRows<{ profit_share_percent: number }>('owner_settings');
+  const pct = num(settings.rows[0]?.profit_share_percent);
   const pay = useRows<Payout>('profit_share_payouts', { order: 'period_end' });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const pool = num(sum.data?.[0]?.profit_share_pool);
+  const s = sum.data?.[0];
+  const pool = num(s?.profit_share_pool);
+  const net = num(s?.net_cash_flow);
   const active = ben.rows.filter(b => b.active && num(b.percent) > 0);
   const nameOf = new Map(ben.rows.map(b => [b.id, b.name]));
   const released = sumBy(pay.rows, p => p.amount, p => p.status === 'released');
@@ -57,6 +61,16 @@ export default function ProfitSharePage() {
       <StatCard label="Planned Payouts" value={peso(planned)} note="Not yet released" icon="CalendarDays" tone="amber" />
       <StatCard label="Released Payouts" value={peso(released)} note="Already paid out" icon="Check" tone="green" />
     </div>
+    <Panel title="How the split is computed" subtitle={period.label}>
+      <div className="flow-list">
+        <div><span><i className="flow-dot income-dot" />Paid income</span><b>{peso(s?.paid_income)}</b></div>
+        <div><span><i className="flow-dot expense-dot" />Paid expenses and deductions</span><b className="negative">− {peso(s?.paid_expenses)}</b></div>
+        <div className="flow-total"><span>Clean net profit</span><b>{peso(net)}</b></div>
+        <div><span>× share of net to distribute ({pct}%)</span><b>{peso(pool)}</b></div>
+        <div><span>Kept by you (not distributed)</span><b>{peso(Math.max(net, 0) - pool)}</b></div>
+      </div>
+      <p className="small-disclaimer">Taxes, reserve and your own pay count as deductions when you record them under Expenses. Unpaid expenses ({peso(s?.pending_expenses)}) are not deducted until they are marked Paid. Change the percentage in Settings.</p>
+    </Panel>
     <Panel title="Share per shareholder" subtitle={`Based on the pool for ${period.label.toLowerCase()}`}
       action={<button className="button secondary" onClick={planPayouts} disabled={busy}>{busy ? 'Planning…' : 'Plan payouts for this period'}</button>}>
       <ErrorNote message={sum.error ?? ben.error} />

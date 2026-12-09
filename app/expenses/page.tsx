@@ -5,7 +5,7 @@ import { fmtDate, peso, sumBy, todayISO } from '@/components/format';
 
 type Expense = { id: string; expense_date: string; title: string; category: string; amount: number; status: string; notes: string | null };
 
-const DEFAULT_CATEGORIES = ['Operations', 'Software', 'Services', 'Marketing', 'Supplies', 'Salary', 'Rent', 'Utilities', 'Other costs'];
+const DEFAULT_CATEGORIES = ['Operations', 'Software', 'Services', 'Marketing', 'Supplies', 'Salary', 'Rent', 'Utilities', 'Taxes', 'Reserve fund', "Owner's pay", 'Other costs'];
 
 const fieldsFor = (cats: string[]): Field[] => [
   { key: 'expense_date', label: 'Date', type: 'date', required: true, defaultValue: todayISO() },

@@ -28,5 +28,9 @@ end $$;
 revoke execute on function public.ensure_owner_workspace() from public, anon;
 grant execute on function public.ensure_owner_workspace() to authenticated;
 
+-- new workspaces start with a neutral name (it is printed on receipts): change it in Settings
+alter table public.owner_settings alter column workspace_name set default 'My Business';
+update public.owner_settings set workspace_name = 'My Business' where workspace_name = 'RentingApps';
+
 -- optional check: every table below should show rls_on = true
 -- select tablename, rowsecurity as rls_on from pg_tables where schemaname = 'public' order by 1;
