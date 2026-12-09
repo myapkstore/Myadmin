@@ -1,44 +1,45 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
 import { navItems, settingsItems } from './data';
 import { Icon } from './icons';
 import { useAuth } from './auth';
 import { ADMIN_BRAND } from './brand';
+import { Hamburger, useNav } from './nav-toggle';
 
 const initials = (s: string) => (s.match(/[A-Za-z0-9]/g) || ['?']).slice(0, 2).join('').toUpperCase();
 
 /** trailingSlash:true makes pathnames look like /income/ - compare without the trailing slash */
 const cleanPath = (p: string | null) => { const s = p || '/'; return s.length > 1 ? s.replace(/\/$/, '') : s; };
 
-export function Sidebar() {
+export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const path = cleanPath(usePathname());
   const { displayName, email, signOut } = useAuth();
-  const [open, setOpen] = useState(false);
   return <>
-    <button className="mobile-menu" onClick={() => setOpen(!open)} aria-label="Toggle navigation"><Icon name={open ? 'X' : 'Menu'} size={21}/></button>
     <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
       <Link href="/" className="brand"><img className="brand-logo" src={ADMIN_BRAND.logo} alt=""/><span><b>DJM<span> Services</span></b><small>{ADMIN_BRAND.tagline}</small></span></Link>
       <div className="side-label">WORKSPACE</div>
       <nav className="main-nav">
-        {navItems.map(item => <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className={`nav-link ${path === item.href ? 'active' : ''}`}><Icon name={item.icon} size={19}/><span>{item.label}</span>{item.label === 'Shareholders' && <em>NEW</em>}</Link>)}
+        {navItems.map(item => <Link key={item.href} href={item.href} onClick={onClose} className={`nav-link ${path === item.href ? 'active' : ''}`}><Icon name={item.icon} size={20}/><span>{item.label}</span>{item.label === 'Shareholders' && <em>NEW</em>}</Link>)}
       </nav>
       <div className="side-divider"/>
-      <Link href="/settings" onClick={() => setOpen(false)} className={`nav-link ${path.startsWith('/settings') ? 'active' : ''}`}><Icon name="Settings" size={19}/><span>Settings</span></Link>
+      <Link href="/settings" onClick={onClose} className={`nav-link ${path.startsWith('/settings') ? 'active' : ''}`}><Icon name="Settings" size={20}/><span>Settings</span></Link>
       <div className="sidebar-bottom">
-        <div className="owner-card"><div className="owner-crown">✦</div><div><b>Owner</b><p>Your personal finance workspace</p></div></div>
-        <div className="user-profile"><div className="avatar">{initials(displayName)}</div><div className="user-copy"><b>{displayName}</b><small>{email}</small></div></div>
-        <button className="logout" onClick={signOut}><Icon name="LogOut" size={17}/> Sign out</button>
+        <div className="user-profile"><div className="avatar">{initials(email || displayName)}</div><div className="user-copy"><b>{displayName}</b><small>{email}</small></div></div>
+        <button className="logout" onClick={signOut}><Icon name="LogOut" size={18}/> Sign out</button>
       </div>
     </aside>
-    {open && <button className="mobile-scrim" onClick={() => setOpen(false)} aria-label="Close navigation"/>}
+    {open && <button className="mobile-scrim" onClick={onClose} aria-label="Close navigation"/>}
   </>;
 }
 
-export function Topbar() {
+export function Topbar({ onMenu }: { onMenu: () => void }) {
   const { displayName, email } = useAuth();
-  return <header className="topbar"><div className="crumb"><span className="crumb-dot"/>Owner workspace <Icon name="ChevronRight" size={14}/> <b>{ADMIN_BRAND.name}</b></div><div className="top-actions"><div className="top-user"><div className="avatar small">{initials(displayName)}</div><span><b>{displayName}</b><small>{email}</small></span></div></div></header>;
+  return <header className="topbar">
+    <div className="topbar-left"><Hamburger onClick={onMenu}/><div className="crumb"><span className="crumb-dot"/>Workspace <Icon name="ChevronRight" size={14}/> <b>{ADMIN_BRAND.name}</b></div></div>
+    <div className="top-actions"><div className="top-user"><div className="avatar small">{initials(email || displayName)}</div><span><b>{displayName}</b><small>{email}</small></span></div></div>
+  </header>;
 }
 
 export function SettingsSidebar() {
@@ -47,5 +48,6 @@ export function SettingsSidebar() {
 }
 
 export function PageShell({ children }: { children: React.ReactNode }) {
-  return <div className="app-shell"><Sidebar/><main className="main-area"><Topbar/><div className="page-content">{children}</div><footer className="footer"><span>© 2026 DJM Services</span><span>Personal finance workspace <i/> All rights reserved</span></footer></main></div>;
+  const nav = useNav();
+  return <div className={`app-shell ${nav.collapsed ? 'nav-collapsed' : ''}`}><Sidebar open={nav.open} onClose={nav.close}/><main className="main-area"><Topbar onMenu={nav.toggle}/><div className="page-content">{children}</div><footer className="footer"><span>© 2026 DJM Services</span><span>Personal finance workspace <i/> All rights reserved</span></footer></main></div>;
 }

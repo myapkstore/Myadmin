@@ -6,7 +6,6 @@ export const navItems = [
   { label: 'Shareholders', href: '/shareholders', icon: 'Users' },
   { label: 'Profit Share', href: '/profit-share', icon: 'Gift' },
   { label: 'Transfers', href: '/transfers', icon: 'ArrowLeftRight' },
-  { label: 'APK Files', href: '/apk', icon: 'Smartphone' },
   { label: 'Reports', href: '/reports', icon: 'ChartNoAxesCombined' },
 ];
 

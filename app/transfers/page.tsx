@@ -16,8 +16,8 @@ const TO_KINDS = ['profit_share', 'advance', 'other'];
 const FROM_KINDS = ['capital', 'repayment', 'other'];
 
 export default function TransfersPage() {
-  const { displayName } = useAuth();
-  const issuer = displayName.includes('@') ? ADMIN_BRAND.name : displayName;
+  const { workspaceName } = useAuth();
+  const issuer = workspaceName || ADMIN_BRAND.name;
   const tr = useRows<Transfer>('fund_transfers', { order: 'transfer_date' });
   const bens = useRows<Ben>('beneficiaries', { order: 'name', asc: true });
   const pays = useRows<Payout>('profit_share_payouts', { order: 'period_end' });

@@ -3,15 +3,12 @@ import { PageHeading, StatCard, Panel, MiniBar } from '@/components/ui';
 import { CrudTable, StatusChip, tableDelete, tableSave, useRows, type Field } from '@/components/crud';
 import { fmtDate, num, peso, sumBy, todayISO } from '@/components/format';
 
-type Income = { id: string; income_date: string; title: string; category: string; amount: number; status: string; store_id: string | null; reference: string | null; notes: string | null };
-type Client = { id: string; name: string };
+type Income = { id: string; income_date: string; title: string; category: string; amount: number; status: string; reference: string | null; notes: string | null };
 
 const DEFAULT_SOURCES = ['General', 'Sales', 'Services', 'Subscription', 'Commission', 'Rental', 'Interest', 'Investment', 'Other'];
 
 export default function IncomePage() {
   const income = useRows<Income>('income', { order: 'income_date' });
-  const clients = useRows<Client>('stores', { order: 'name', asc: true });
-  const clientName = new Map(clients.rows.map(c => [c.id, c.name]));
   const rows = income.rows;
 
   // every source you have used before shows up again as a suggestion; type a new name to create a new source
@@ -27,8 +24,7 @@ export default function IncomePage() {
     { key: 'title', label: 'Description', required: true, wide: true },
     { key: 'category', label: 'Income source', required: true, wide: true, suggestions: sources, defaultValue: 'General', hint: 'Pick one or type a new source, for example “Online sales” or “Rental”. New sources appear in the list next time.' },
     { key: 'status', label: 'Status', type: 'select', defaultValue: 'paid', options: [{ value: 'paid', label: 'Paid' }, { value: 'pending', label: 'Pending' }] },
-    { key: 'store_id', label: 'Client (optional)', type: 'select', options: [{ value: '', label: '— None —' }, ...clients.rows.map(c => ({ value: c.id, label: c.name }))] },
-    { key: 'reference', label: 'Reference (optional)' },
+    { key: 'reference', label: 'Paid by / reference (optional)', wide: true },
     { key: 'notes', label: 'Notes', type: 'textarea' },
   ];
   const paid = (r: Income) => r.status === 'paid';
@@ -50,7 +46,7 @@ export default function IncomePage() {
       onSave={tableSave('income')} onDelete={tableDelete('income')}
       columns={[
         { label: 'Date', render: r => <span className="date-cell">{fmtDate(r.income_date)}</span> },
-        { label: 'Description', render: r => <span className="description-cell">{r.title}{r.store_id && clientName.get(r.store_id) && <span className="sub-line">{clientName.get(r.store_id)}</span>}</span> },
+        { label: 'Description', render: r => <span className="description-cell">{r.title}{r.reference && <span className="sub-line">{r.reference}</span>}</span> },
         { label: 'Source', render: r => <span className="tag income">{r.category}</span> },
         { label: 'Amount', render: r => <span className="amount-cell">{peso(r.amount)}</span> },
         { label: 'Status', render: r => <StatusChip status={r.status} /> },

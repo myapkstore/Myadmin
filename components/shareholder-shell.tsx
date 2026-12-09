@@ -1,10 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
 import { Icon } from './icons';
 import { useAuth } from './auth';
 import { SHARE_BRAND } from './brand';
+import { Hamburger, useNav } from './nav-toggle';
 
 const items = [
   { label: 'Cash Flow', href: '/', icon: 'ArrowLeftRight' },
@@ -18,10 +18,11 @@ const initials = (s: string) => (s.match(/[A-Za-z0-9]/g) || ['?']).slice(0, 2).j
 export function ShareholderShell({ children }: { children: React.ReactNode }) {
   const raw = usePathname() || '/';
   const path = raw.length > 1 ? raw.replace(/\/$/, '') : raw;   // trailingSlash: /my-share/ -> /my-share
-  const [open, setOpen] = useState(false);
+  const nav = useNav();
+  const open = nav.open;
+  const setOpen = (v: boolean) => { if (!v) nav.close(); };
   const { displayName, email, signOut } = useAuth();
-  return <div className="app-shell">
-    <button className="mobile-menu" onClick={() => setOpen(!open)} aria-label="Toggle navigation"><Icon name={open ? 'X' : 'Menu'} size={21}/></button>
+  return <div className={`app-shell ${nav.collapsed ? 'nav-collapsed' : ''}`}>
     <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <Link href="/" className="brand"><img className="brand-logo" src={SHARE_BRAND.logo} alt=""/><span><b>Share<span>Ledger</span></b><small>{SHARE_BRAND.tagline}</small></span></Link>
@@ -37,7 +38,7 @@ export function ShareholderShell({ children }: { children: React.ReactNode }) {
     </aside>
     {open && <button className="mobile-scrim" onClick={() => setOpen(false)} aria-label="Close navigation"/>}
     <main className="main-area">
-      <header className="topbar"><div className="crumb"><span className="crumb-dot"/>Shareholder <Icon name="ChevronRight" size={14}/> <b>{SHARE_BRAND.name}</b></div></header>
+      <header className="topbar"><div className="topbar-left"><Hamburger onClick={nav.toggle}/><div className="crumb"><span className="crumb-dot"/>Shareholder <Icon name="ChevronRight" size={14}/> <b>{SHARE_BRAND.name}</b></div></div></header>
       <div className="page-content">{children}</div>
       <footer className="footer"><span>© 2026 {SHARE_BRAND.name}</span><span>Read-only shareholder view</span></footer>
     </main>

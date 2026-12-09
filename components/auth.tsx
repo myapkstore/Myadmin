@@ -4,12 +4,12 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import type { Brand } from './brand';
 
-export type AuthInfo = { userId: string; email: string; displayName: string; signOut: () => void };
-const AuthContext = createContext<AuthInfo>({ userId: '', email: '', displayName: '', signOut: () => {} });
+export type AuthInfo = { userId: string; email: string; displayName: string; workspaceName: string; signOut: () => void };
+const AuthContext = createContext<AuthInfo>({ userId: '', email: '', displayName: '', workspaceName: '', signOut: () => {} });
 export const useAuth = () => useContext(AuthContext);
 
 type Role = 'owner' | 'shareholder';
-type Check = { error: string | null; name: string };
+type Check = { error: string | null; name: string; username?: string };
 
 /** The server decides who is who (Row Level Security). This only picks the right message for the screen. */
 async function verifyRole(role: Role): Promise<Check> {
@@ -18,10 +18,10 @@ async function verifyRole(role: Role): Promise<Check> {
     const ensured = await supabase.rpc('ensure_owner_workspace');   // every owner gets a private workspace
     if (ensured.error && ensured.error.code !== 'PGRST202') return { error: ensured.error.message, name: '' };
     if (!ensured.error && ensured.data === false) return { error: 'This login belongs to a shareholder. Please use the ShareLedger app.', name: '' };
-    const { data, error } = await supabase.from('owner_settings').select('owner_id, workspace_name').maybeSingle();
+    const { data, error } = await supabase.from('owner_settings').select('owner_id, workspace_name, username').maybeSingle();
     if (error) return { error: error.message, name: '' };
     return data
-      ? { error: null, name: String(data.workspace_name ?? '') }
+      ? { error: null, name: String(data.workspace_name ?? ''), username: String(data.username ?? '') }
       : { error: 'This account has no workspace yet. Run supabase/multi_owner.sql, then sign in again.', name: '' };
   }
   const { data, error } = await supabase.rpc('shareholder_me');
@@ -119,7 +119,7 @@ export function AuthGate({ brand, role, children }: { brand: Brand; role: Role; 
   if (check.error) return <Blocked brand={brand} message={check.error} onSignOut={signOut} />;
 
   const email = session.user.email ?? '';
-  return <AuthContext.Provider value={{ userId: session.user.id, email, displayName: check.name || email, signOut }}>
+  return <AuthContext.Provider value={{ userId: session.user.id, email, displayName: role === 'owner' ? (check.username || 'User') : (check.name || email), workspaceName: check.name, signOut }}>
     {children}
   </AuthContext.Provider>;
 }
