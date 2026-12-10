@@ -49,5 +49,5 @@ export function SettingsSidebar() {
 
 export function PageShell({ children }: { children: React.ReactNode }) {
   const nav = useNav();
-  return <div className={`app-shell ${nav.collapsed ? 'nav-collapsed' : ''}`}><Sidebar open={nav.open} onClose={nav.close}/><main className="main-area"><Topbar onMenu={nav.toggle}/><div className="page-content">{children}</div><footer className="footer"><span>© 2026 DJM Services</span><span>Personal finance workspace <i/> All rights reserved</span></footer></main></div>;
+  return <div className={`app-shell ${nav.collapsed ? 'nav-collapsed' : ''}`}><Sidebar open={nav.open} onClose={nav.close}/><main className="main-area"><Topbar onMenu={nav.toggle}/><div className="page-content">{children}</div><footer className="footer"><span>© 2026 DJM Services · build {process.env.NEXT_PUBLIC_BUILD_NUMBER ?? 'web'}</span><span>Personal finance workspace <i/> All rights reserved</span></footer></main></div>;
 }

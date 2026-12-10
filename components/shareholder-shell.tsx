@@ -40,7 +40,7 @@ export function ShareholderShell({ children }: { children: React.ReactNode }) {
     <main className="main-area">
       <header className="topbar"><div className="topbar-left"><Hamburger onClick={nav.toggle}/><div className="crumb"><span className="crumb-dot"/>Shareholder <Icon name="ChevronRight" size={14}/> <b>{SHARE_BRAND.name}</b></div></div></header>
       <div className="page-content">{children}</div>
-      <footer className="footer"><span>© 2026 {SHARE_BRAND.name}</span><span>Read-only shareholder view</span></footer>
+      <footer className="footer"><span>© 2026 {SHARE_BRAND.name} · build {process.env.NEXT_PUBLIC_BUILD_NUMBER ?? 'web'}</span><span>Read-only shareholder view</span></footer>
     </main>
   </div>;
 }
