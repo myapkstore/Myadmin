@@ -7,14 +7,14 @@ import { useAuth } from './auth';
 import { ADMIN_BRAND } from './brand';
 import { Hamburger, useNav } from './nav-toggle';
 
-const initials = (s: string) => (s.match(/[A-Za-z0-9]/g) || ['?']).slice(0, 2).join('').toUpperCase();
+
 
 /** trailingSlash:true makes pathnames look like /income/ - compare without the trailing slash */
 const cleanPath = (p: string | null) => { const s = p || '/'; return s.length > 1 ? s.replace(/\/$/, '') : s; };
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const path = cleanPath(usePathname());
-  const { displayName, email, signOut } = useAuth();
+  const { displayName, signOut } = useAuth();
   return <>
     <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -26,7 +26,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
       <div className="side-divider"/>
       <Link href="/settings" onClick={onClose} className={`nav-link ${path.startsWith('/settings') ? 'active' : ''}`}><Icon name="Settings" size={20}/><span>Settings</span></Link>
       <div className="sidebar-bottom">
-        <div className="user-profile"><div className="avatar">{initials(email || displayName)}</div><div className="user-copy"><b>{displayName}</b><small>{email}</small></div></div>
+        <div className="user-profile"><div className="avatar"><Icon name="UserRound" size={20}/></div><div className="user-copy"><b>{displayName}</b></div></div>
         <button className="logout" onClick={signOut}><Icon name="LogOut" size={18}/> Sign out</button>
       </div>
     </aside>
@@ -35,10 +35,10 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
 }
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
-  const { displayName, email } = useAuth();
+  const { displayName } = useAuth();
   return <header className="topbar">
     <div className="topbar-left"><Hamburger onClick={onMenu}/><div className="crumb"><span className="crumb-dot"/>Workspace <Icon name="ChevronRight" size={14}/> <b>{ADMIN_BRAND.name}</b></div></div>
-    <div className="top-actions"><div className="top-user"><div className="avatar small">{initials(email || displayName)}</div><span><b>{displayName}</b><small>{email}</small></span></div></div>
+    <div className="top-actions"><div className="top-user"><div className="avatar small"><Icon name="UserRound" size={17}/></div><span><b>{displayName}</b></span></div></div>
   </header>;
 }
 

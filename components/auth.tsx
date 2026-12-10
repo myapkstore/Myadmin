@@ -4,8 +4,8 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import type { Brand } from './brand';
 
-export type AuthInfo = { userId: string; email: string; displayName: string; workspaceName: string; signOut: () => void };
-const AuthContext = createContext<AuthInfo>({ userId: '', email: '', displayName: '', workspaceName: '', signOut: () => {} });
+export type AuthInfo = { userId: string; email: string; displayName: string; profileName: string; workspaceName: string; signOut: () => void };
+const AuthContext = createContext<AuthInfo>({ userId: '', email: '', displayName: '', profileName: '', workspaceName: '', signOut: () => {} });
 export const useAuth = () => useContext(AuthContext);
 
 type Role = 'owner' | 'shareholder';
@@ -119,7 +119,8 @@ export function AuthGate({ brand, role, children }: { brand: Brand; role: Role; 
   if (check.error) return <Blocked brand={brand} message={check.error} onSignOut={signOut} />;
 
   const email = session.user.email ?? '';
-  return <AuthContext.Provider value={{ userId: session.user.id, email, displayName: role === 'owner' ? (check.username || 'User') : (check.name || email), workspaceName: check.name, signOut }}>
+  const profileName = String(session.user.user_metadata?.full_name ?? '').trim();
+  return <AuthContext.Provider value={{ userId: session.user.id, email, displayName: role === 'owner' ? (profileName || check.username || 'User') : (check.name || profileName || 'Shareholder'), profileName, workspaceName: check.name, signOut }}>
     {children}
   </AuthContext.Provider>;
 }

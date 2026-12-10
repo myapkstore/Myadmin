@@ -13,7 +13,7 @@ const items = [
   { label: 'Account', href: '/account', icon: 'UserRound' },
 ];
 
-const initials = (s: string) => (s.match(/[A-Za-z0-9]/g) || ['?']).slice(0, 2).join('').toUpperCase();
+
 
 export function ShareholderShell({ children }: { children: React.ReactNode }) {
   const raw = usePathname() || '/';
@@ -21,7 +21,7 @@ export function ShareholderShell({ children }: { children: React.ReactNode }) {
   const nav = useNav();
   const open = nav.open;
   const setOpen = (v: boolean) => { if (!v) nav.close(); };
-  const { displayName, email, signOut } = useAuth();
+  const { displayName, signOut } = useAuth();
   return <div className={`app-shell ${nav.collapsed ? 'nav-collapsed' : ''}`}>
     <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -32,7 +32,7 @@ export function ShareholderShell({ children }: { children: React.ReactNode }) {
       </nav>
       <div className="sidebar-bottom">
         <div className="owner-card"><div className="owner-crown"><Icon name="ShieldCheck" size={18}/></div><div><b>Read-only access</b><p>You can view cash flow and your share. Nothing here can be changed.</p></div></div>
-        <div className="user-profile"><div className="avatar">{initials(displayName)}</div><div className="user-copy"><b>{displayName}</b><small>{email}</small></div></div>
+        <div className="user-profile"><div className="avatar"><Icon name="UserRound" size={20}/></div><div className="user-copy"><b>{displayName}</b></div></div>
         <button className="logout" onClick={signOut}><Icon name="LogOut" size={17}/> Sign out</button>
       </div>
     </aside>
