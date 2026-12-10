@@ -6,8 +6,8 @@ export function PageHeading({ eyebrow, title, description, action }: { eyebrow?:
 }
 export function Button({ children, kind = 'primary' }: { children: React.ReactNode; kind?: 'primary' | 'secondary' | 'quiet' }) { return <button className={`button ${kind}`} type="button">{children}</button>; }
 export function PeriodSelect() { return <button className="period-select"><Icon name="CalendarDays" size={16}/> This month <Icon name="ChevronDown" size={15}/></button>; }
-export function StatCard({ label, value, note, icon, tone, trend }: { label: string; value: string; note: string; icon: string; tone: string; trend?: string }) {
-  return <article className={`stat-card ${tone}`}><div className="stat-top"><span className="stat-icon"><Icon name={icon} size={20}/></span><span className="stat-note">{note}</span></div><div className="stat-label">{label}</div><div className="stat-value">{value}</div><div className="stat-bottom">{trend ? <span className="trend"><Icon name="TrendingUp" size={13}/>{trend}</span> : <span className="muted-note">Updated for selected period</span>}</div></article>;
+export function StatCard({ label, value, note, icon, tone, trend, footer }: { label: string; value: string; note: string; icon: string; tone: string; trend?: string; footer?: string }) {
+  return <article className={`stat-card ${tone}`}><div className="stat-top"><span className="stat-icon"><Icon name={icon} size={20}/></span><span className="stat-note">{note}</span></div><div className="stat-label">{label}</div><div className="stat-value">{value}</div><div className="stat-bottom">{trend ? <span className="trend"><Icon name="TrendingUp" size={13}/>{trend}</span> : <span className="muted-note">{footer ?? 'Updated for selected period'}</span>}</div></article>;
 }
 export function Panel({ title, subtitle, action, children, className = '' }: { title: string; subtitle?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return <section className={`panel ${className}`}><div className="panel-header"><div><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>{action}</div>{children}</section>;
