@@ -17,10 +17,10 @@ export default function CashFlowPage() {
   const rows = months.data ?? [];
   const trend = rows.map(m => ({ month: m.month, income: num(m.paid_income), expenses: num(m.paid_expenses), net: num(m.net_cash_flow) }));
   return <>
-    <div className="heading-row"><PageHeading eyebrow="SHAREHOLDER / CASH FLOW" title="Cash Flow" description="What has actually come in and gone out of the business." /><div className="action-row">{picker}</div></div>
+    <div className="heading-row"><PageHeading eyebrow="SHAREHOLDER / CASH FLOW" title="Cash Flow" description="What has actually come in and gone out of the platform." /><div className="action-row">{picker}</div></div>
     <ErrorNote message={sum.error ?? months.error} />
     <div className="stats-grid four">
-      <StatCard label="Paid Income" value={peso(income)} note="Cash received" icon="ArrowDownLeft" tone="green" />
+      <StatCard label="Paid Platform Income" value={peso(income)} note="Cash received" icon="ArrowDownLeft" tone="green" />
       <StatCard label="Paid Expenses" value={peso(spent)} note="Cash spent" icon="ArrowUpRight" tone="rose" />
       <StatCard label="Net Cash Flow" value={peso(net)} note="Received minus spent" icon="Activity" tone="blue" />
       <StatCard label="Profit Share Pool" value={peso(s?.profit_share_pool)} note="Share of net profit" icon="Gift" tone="violet" />

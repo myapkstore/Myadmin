@@ -34,7 +34,7 @@ export default function DashboardPage() {
   ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
 
   return <>
-    <div className="heading-row"><PageHeading eyebrow="OVERVIEW" title="Dashboard" description="Your income, expenses and profit share at a glance." /><div className="action-row">{picker}</div></div>
+    <div className="heading-row"><PageHeading eyebrow="OVERVIEW" title="Dashboard" description="Your platform income, expenses and profit share at a glance." /><div className="action-row">{picker}</div></div>
     <ErrorNote message={sum.error ?? months.error} />
     <div className="stats-grid six">
       <StatCard label="Paid Income" value={peso(s?.paid_income)} note="Cash received" icon="ArrowDownLeft" tone="green" />
@@ -46,7 +46,7 @@ export default function DashboardPage() {
     </div>
     <Panel title="Cash flow movement" subtitle="Paid income and paid expenses, last 12 months"><TrendChart rows={trend} /></Panel>
     <div className="dashboard-grid">
-      <Panel title="Income by source" subtitle="Selected period"><Categories rows={incCat.data ?? []} tone="green" /></Panel>
+      <Panel title="Income by category" subtitle="Selected period"><Categories rows={incCat.data ?? []} tone="green" /></Panel>
       <Panel title="Expenses by category" subtitle="Selected period"><Categories rows={expCat.data ?? []} tone="amber" /></Panel>
     </div>
     <div style={{ height: 14 }} />

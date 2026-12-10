@@ -50,7 +50,7 @@ export default function SettingsPage() {
         <label>Currency<input value={v.currency} onChange={set('currency')} /></label>
         <label>Timezone<input value={v.timezone} onChange={set('timezone')} /></label>
         <label>Opening balance (₱)<input type="number" step="0.01" value={v.opening_balance} onChange={set('opening_balance')} /></label>
-        <label>Share of net profit to distribute (%)<input type="number" step="0.01" min="0" max="100" value={v.profit_share_percent} onChange={set('profit_share_percent')} /><small>100 = split the whole clean net among shareholders. Less than 100 = you keep the rest.</small></label>
+        <label>Profit-share percent of net (%)<input type="number" step="0.01" min="0" max="100" value={v.profit_share_percent} onChange={set('profit_share_percent')} /></label>
       </div>}
       <div className="panel-actions"><span className="muted-note">{saved ? 'Saved.' : 'Changes apply to the dashboard and shareholder totals.'}</span><button className="button primary" onClick={save} disabled={busy || loading}>{busy ? 'Saving…' : 'Save changes'}</button></div>
     </Panel>
