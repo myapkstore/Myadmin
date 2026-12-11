@@ -60,7 +60,10 @@ export const tableSave = (table: string) => async (values: Row, row: { id: strin
   return error ? error.message : null;
 };
 export const tableDelete = (table: string) => async (row: { id: string }): Promise<string | null> => {
-  const { error } = await db().from(table).delete().eq('id', row.id);
+  const money = ['income', 'expenses', 'fund_transfers', 'profit_share_payouts'].includes(table);
+  const { error } = money
+    ? await db().rpc('void_record', { p_table: table, p_id: row.id })
+    : await db().from(table).delete().eq('id', row.id);
   return error ? error.message : null;
 };
 

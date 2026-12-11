@@ -22,7 +22,7 @@ export default function CashFlowPage() {
       <StatCard label="Paid Income" value={peso(s?.paid_income)} note="Cash received" icon="ArrowDownLeft" tone="green" />
       <StatCard label="Paid Expenses" value={peso(s?.paid_expenses)} note="Cash spent" icon="ArrowUpRight" tone="rose" />
       <StatCard label="Net Cash Flow" value={peso(s?.net_cash_flow)} note="Received minus spent" icon="Activity" tone="blue" />
-      <StatCard label="Opening Balance" value={peso(s?.opening_balance)} note="Set in Settings" icon="Landmark" tone="violet" />
+      <StatCard label="Opening Balance" value={peso(s?.opening_balance)} note="Carried forward" icon="Landmark" tone="violet" />
     </div>
     <Panel title="Cash flow movement" subtitle="Last 12 months"><TrendChart rows={trend} /></Panel>
     <div className="dashboard-grid">

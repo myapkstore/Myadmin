@@ -42,7 +42,7 @@ export default function DashboardPage() {
       <StatCard label="Paid Expenses" value={peso(s?.paid_expenses)} note="Cash spent" icon="ArrowUpRight" tone="rose" />
       <StatCard label="Net Cash Flow" value={peso(s?.net_cash_flow)} note="Received minus spent" icon="Activity" tone="blue" />
       <StatCard label="Profit Share Pool" value={peso(s?.profit_share_pool)} note="Share of net profit" icon="Gift" tone="violet" />
-      <StatCard label="Closing Balance" value={peso(s?.closing_balance)} note="Opening + net" icon="Landmark" tone="mint" />
+      <StatCard label="Closing Balance" value={peso(s?.closing_balance)} note="Includes transfers" icon="Landmark" tone="mint" />
     </div>
     <Panel title="Cash flow movement" subtitle="Paid income and paid expenses, last 12 months"><TrendChart rows={trend} /></Panel>
     <div className="dashboard-grid">

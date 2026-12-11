@@ -66,11 +66,7 @@ function LoginForm({ brand, allowSignup }: { brand: Brand; allowSignup: boolean 
       setBusy(false);
       return;
     }
-    if (!login.includes('@')) {                       // a username: look up its email first
-      const { data, error: lookupErr } = await supabase.rpc('login_email', { p_identifier: login });
-      if (lookupErr || !data) { setError(lookupErr ? 'Username sign-in is not set up yet (run supabase/username.sql).' : 'Username not found.'); setBusy(false); return; }
-      login = String(data);
-    }
+    if (!login.includes('@')) { setError('Sign in with your email address.'); setBusy(false); return; }
     const { error: err } = await supabase.auth.signInWithPassword({ email: login, password });
     if (err) setError(err.message);
     setBusy(false);
@@ -81,7 +77,7 @@ function LoginForm({ brand, allowSignup }: { brand: Brand; allowSignup: boolean 
       <Logo brand={brand} />
       <h1>{brand.name}</h1>
       <p className="login-note">{brand.tagline}. {mode === 'up' ? 'Create your own private workspace.' : 'Sign in to continue.'}</p>
-      <label>{mode === 'up' ? 'Email' : 'Email or username'}<input type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={e => setEmail(e.target.value)} required /></label>
+      <label>{mode === 'up' ? 'Email' : 'Email'}<input type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={e => setEmail(e.target.value)} required /></label>
       <label>Password<input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} minLength={mode === 'up' ? 8 : undefined} required /></label>
       {error && <div className="form-error">{error}</div>}
       {notice && <div className="ok-note">{notice}</div>}
